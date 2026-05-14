@@ -1,0 +1,640 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Amiad NA Quote Builder — June 2026</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--red:#D2242A;--red-dark:#a81b20;--blue:#4a9eff;--border:#e0e0e0;--bg:#f2f2f7;--card:#fff;--text:#111;--sub:#666;--muted:#999}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:var(--bg);color:var(--text);font-size:16px;-webkit-text-size-adjust:100%}
+
+/* Inputs */
+select,input[type=text],input[type=number]{font-family:inherit;font-size:16px;width:100%;padding:10px 12px;border:1px solid #ccc;border-radius:10px;background:#fff;color:#111;margin-bottom:10px;appearance:none;-webkit-appearance:none;-webkit-tap-highlight-color:transparent}
+select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='7' viewBox='0 0 10 7'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%23888' stroke-width='1.5' fill='none'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center;padding-right:32px}
+select:focus,input:focus{outline:2px solid var(--red);outline-offset:1px}
+select:disabled{opacity:.4;pointer-events:none}
+
+/* Labels / sections */
+.label{font-size:12px;font-weight:700;color:var(--sub);text-transform:uppercase;letter-spacing:.5px;margin-bottom:5px;display:block}
+.sect{font-size:11px;font-weight:700;color:var(--red);text-transform:uppercase;letter-spacing:1px;border-bottom:1px solid var(--border);padding-bottom:5px;margin-bottom:14px}
+
+/* Radio pills */
+.rbgroup{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.rb input{display:none}
+.rb label{display:block;padding:7px 13px;border:1px solid #ccc;border-radius:20px;font-size:14px;cursor:pointer;color:var(--sub);background:#f5f5f5;user-select:none;white-space:nowrap;-webkit-tap-highlight-color:transparent}
+.rb input:checked+label{background:var(--red);border-color:var(--red);color:#fff}
+
+/* Buttons */
+.addbtn{width:100%;padding:13px;background:var(--red);color:#fff;border:none;border-radius:12px;font-size:15px;font-weight:700;cursor:pointer;letter-spacing:.3px;-webkit-tap-highlight-color:transparent}
+.addbtn:disabled{background:#ccc;color:#888}
+.addbtn:not(:disabled):active{background:var(--red-dark)}
+.price-tag{font-size:15px;font-weight:700;color:var(--red);margin:4px 0 10px}
+.note{font-size:12px;color:var(--muted);margin:0 0 10px;line-height:1.5}
+
+/* ── LAYOUT ── */
+.app-wrap{display:flex;flex-direction:column;min-height:100vh}
+
+/* Tab bar */
+.tab-bar{display:flex;background:#fff;border-bottom:1px solid var(--border);position:sticky;top:56px;z-index:90}
+.tab-btn{flex:1;padding:12px 4px;border:none;background:none;font-size:13px;font-weight:600;color:var(--muted);cursor:pointer;border-bottom:3px solid transparent;-webkit-tap-highlight-color:transparent}
+.tab-btn.active{color:var(--red);border-bottom-color:var(--red)}
+
+/* Panels */
+.panel{padding:14px;display:none}
+.panel.active{display:block}
+
+/* Card wrapper */
+.card{background:var(--card);border-radius:14px;padding:14px;margin-bottom:12px;box-shadow:0 1px 3px rgba(0,0,0,.07)}
+
+/* Line items */
+.li{display:flex;align-items:flex-start;gap:10px;padding:12px;border:1px solid var(--border);border-radius:12px;margin-bottom:8px;background:#fff}
+.li-cp{border-left:4px solid var(--blue)}
+.li-fi{border-left:4px solid var(--red)}
+.li-desc{flex:1;min-width:0}
+.li-type{font-size:11px;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.5px;margin-bottom:3px}
+.li-name{font-size:13px;color:var(--text);line-height:1.4;word-break:break-word}
+.li-right{display:flex;flex-direction:column;align-items:flex-end;gap:6px;flex-shrink:0}
+.qrow{display:flex;align-items:center;gap:6px}
+.qbtn{width:32px;height:32px;border:1px solid #ddd;border-radius:8px;background:#f5f5f5;cursor:pointer;font-size:18px;line-height:1;display:inline-flex;align-items:center;justify-content:center;-webkit-tap-highlight-color:transparent}
+.qbtn:active{background:#e0e0e0}
+.disc-inline{display:flex;align-items:center;gap:5px;font-size:12px;color:var(--sub)}
+.disc-inline input{width:68px;margin:0;font-size:13px;padding:5px 7px;text-align:center}
+.li-price{text-align:right}
+.unit-p{font-size:11px;color:var(--muted);margin-bottom:1px}
+.tot-p{font-size:14px;font-weight:700;color:var(--text)}
+.orig-p{font-size:11px;color:var(--muted);text-decoration:line-through}
+.rmbtn{background:none;border:none;color:#bbb;cursor:pointer;font-size:20px;padding:0 2px;line-height:1;flex-shrink:0;align-self:flex-start;-webkit-tap-highlight-color:transparent}
+.rmbtn:active{color:var(--red)}
+
+/* Totals */
+.totrow{display:flex;justify-content:space-between;font-size:14px;padding:5px 0;color:var(--sub)}
+.totrow.grand{border-top:2px solid var(--border);margin-top:10px;padding-top:12px;color:var(--text);font-weight:700;font-size:17px}
+.grand-val{font-size:26px;font-weight:700;color:var(--red)}
+.disc-row{display:flex;align-items:center;gap:10px;padding:6px 0}
+.disc-row label{font-size:13px;color:var(--sub);white-space:nowrap}
+.disc-row input{width:80px;margin:0;font-size:14px}
+.tca{font-size:11px;color:var(--muted);margin-top:14px;padding-top:12px;border-top:1px solid var(--border);line-height:1.9}
+.tca a{color:var(--red)}
+.empty{text-align:center;padding:50px 20px;color:var(--muted);font-size:14px}
+.customer-fields input{margin-bottom:8px}
+
+/* Desktop: side by side */
+@media(min-width:700px){
+  .tab-bar{display:none}
+  .panel{display:block!important;padding:0}
+  .main-desktop{display:grid;grid-template-columns:1fr 1fr;gap:14px;padding:14px;align-items:start}
+  .desktop-col{background:var(--card);border-radius:14px;padding:16px;box-shadow:0 1px 4px rgba(0,0,0,.08)}
+}
+
+/* Print */
+@media print{
+  body{background:#fff}
+  .tab-bar,.addbtn,.qbtn,.rmbtn,.disc-inline,.no-print,.app-header{display:none!important}
+  .panel{display:block!important;padding:0}
+  .main-desktop{display:block!important;padding:0}
+  .desktop-col:first-child{display:none!important}
+  .desktop-col:last-child{box-shadow:none!important;border:none!important;padding:0!important}
+  .print-header{display:flex!important}
+  .li-right{display:none!important}
+  .li-qty-print{display:block!important}
+  .unit-p,.orig-p,.tot-p,.totrow.grand{display:none!important}
+  .li{border-left-width:2px!important}
+  .print-total-only{display:block!important}
+  .tca a{color:var(--red)}
+}
+.print-header{display:none;justify-content:space-between;align-items:flex-start;margin-bottom:20px}
+.print-total-only{display:none}
+.li-qty-print{display:none}
+</style>
+</head>
+<body>
+<div class="app-header" style="background:#D2242A;color:#fff;padding:12px 16px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:100">
+  <div style="font-size:15px;font-weight:700;letter-spacing:.5px">AMIAD WATER SYSTEMS — NA</div>
+  <div style="font-size:10px;opacity:.85;letter-spacing:.5px">QUOTE BUILDER · JUNE 2026</div>
+</div>
+
+<div id="root"></div>
+
+<script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+<script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+<script>
+// ================================================================
+// CONTROL PANEL DATA — structured for stepped dropdowns
+// ================================================================
+// Each entry has: d (description), p (price), filters, power, solenoid
+const CP_SAF = {
+  L1: [
+    {d:"L1 — ABF 3K/6K/10K/15K, 460V 3PH, 120VAC Solenoid",         p:4555.10,  filters:1, power:"Three Phase 460V",    solenoid:"120VAC"},
+    {d:"L1+ — SAF 1.5K–6K, 460V 3PH, 120VAC Solenoid",               p:7921.10,  filters:1, power:"Three Phase 460V",    solenoid:"120VAC"},
+    {d:"L1+ — SAF 1.5K–6K, Single Phase 120V motor, 24V solenoid",    p:8368.80,  filters:1, power:"Single Phase 120V",   solenoid:"24V"},
+    {d:"L1+ — SAF 1.5K–6K, Single Phase 230V motor, 24V solenoid",    p:8226.90,  filters:1, power:"Single Phase 230V",   solenoid:"24V"},
+    {d:"L1+ — SAF 1.5K–6K, Three Phase 230V motor, 24V solenoid",     p:7827.60,  filters:1, power:"Three Phase 230V",    solenoid:"24V"},
+    {d:"L1+ — SAF 1.5K–6K, Three Phase 460V motor, 24V solenoid",     p:7662.60,  filters:1, power:"Three Phase 460V",    solenoid:"24V"},
+    {d:"L1+ — EBS 10K/15K, Three Phase 460V motor, 24V solenoid",     p:7662.60,  filters:1, power:"Three Phase 460V",    solenoid:"24V"},
+    {d:"L1+ — SAF, Two Filter, Single Phase 120V, NEMA 4X",            p:19302.80, filters:2, power:"Single Phase 120V",   solenoid:"24V"},
+    {d:"L1+ — SAF, Two Filter, Three Phase 460V, NEMA 4X (A)",         p:16890.50, filters:2, power:"Three Phase 460V",    solenoid:"24V"},
+    {d:"L1+ — SAF, Two Filter, Three Phase 460V, NEMA 4X (B)",         p:16866.30, filters:2, power:"Three Phase 460V",    solenoid:"24V"},
+  ],
+  L2: [
+    {d:"L2+ — Single filter controller: 115/1/60",   p:13015.20, filters:1, power:"115/1/60"},
+    {d:"L2+ — Two filter controller: 460/3/60",      p:21929.60, filters:2, power:"460/3/60"},
+    {d:"L2+ — Two filter controller: 115/1/60",      p:13980.96, filters:2, power:"115/1/60"},
+    {d:"L2+ — Three filter controller: 460/3/60",    p:20831.80, filters:3, power:"460/3/60"},
+  ],
+};
+const CP_ABF = {
+  L1: [{d:"L1 — ABF 3K/6K/10K/15K, 460V 3PH, 120VAC Solenoid", p:4555.10, filters:1, power:"Three Phase 460V", solenoid:"120VAC"}],
+  L2: [
+    {d:"L2 — Single filter control (460/3/60)", p:9404.44,  filters:1, power:"460/3/60"},
+    {d:"L2 — Dual filter control (460/3/60)",   p:14724.44, filters:2, power:"460/3/60"},
+    {d:"L2 — Three filter control (460/3/60)",  p:18248.89, filters:3, power:"460/3/60"},
+  ],
+};
+const CP_DISC = {
+  L2: [
+    {d:"L2 — Disc filters up to 12 solenoids: 115/1/60", p:11555.56, power:"115/1/60"},
+    {d:"L2 — Disc filters up to 12 solenoids: 460/3/60", p:11555.56, power:"460/3/60"},
+  ],
+};
+
+// ================================================================
+// FILTER DATA
+// ================================================================
+const FD = {
+  "SAF-X 1500":{type:"saf",materials:["Standard C/ST","Standard S/ST","DW Approved"],flanges:['2"','3"','4"'],prices:{'2"':{"50M\u2013800M":{std:[18348.61,36697.22,31266.67],sln:[19031.94,38062.50,32430.56]},"30M\u201340M":{sln:[19329.17,38656.94,33347.22]},"10M\u201320M":{sln:[21297.22,42594.44,34480.56]}},'3"':{"50M\u2013800M":{std:[18427.78,36855.56,31538.89],sln:[19213.89,38427.78,33256.94]},"30M\u201340M":{sln:[20488.89,40977.78,34175.00]},"10M\u201320M":{sln:[21498.61,42997.22,34754.17]}},'4"':{"50M\u2013800M":{std:[18693.06,37386.11,32856.94],sln:[19405.56,38811.11,33444.44]},"30M\u201340M":{sln:[20687.50,41375.00,34361.11]},"10M\u201320M":{sln:[21709.72,43419.44,36770.83]}}}},
+  "SAF-X 3000":{type:"saf",materials:["Standard C/ST","Standard S/ST","DW Approved"],flanges:['3"','4"','6"'],prices:{'3"':{"50M\u2013800M":{std:[19412.50,38825.00,33811.11],sln:[21168.06,42334.72,34893.06]},"30M\u201340M":{sln:[22245.83,44490.28,35961.11]},"10M\u201320M":{sln:[23866.67,47731.94,36548.61]}},'4"':{"50M\u2013800M":{std:[19523.61,39045.83,34015.28],sln:[21431.94,42865.28,35095.83]},"30M\u201340M":{sln:[22523.61,45047.22,36875.00]},"10M\u201320M":{sln:[24154.17,48309.72,39256.94]}},'6"':{"50M\u2013800M":{std:[20613.89,41227.78,34220.83],sln:[21704.17,43406.94,35301.39]},"30M\u201340M":{sln:[22811.11,45620.83,37090.28]},"10M\u201320M":{sln:[24456.94,48912.50,39483.33]}}}},
+  "SAF-X 4500":{type:"saf",materials:["Standard C/ST","Standard S/ST","DW Approved"],flanges:['4"','6"','8"'],prices:{'4"':{"50M\u2013800M":{std:[25740,51481,46963],sln:[28649,57296,49044]},"30M\u201340M":{sln:[28758,57517,49165]},"10M\u201320M":{sln:[29339,58676,49813]}},'6"':{"50M\u2013800M":{std:[27238,54475,47576],sln:[30007,60014,49657]},"30M\u201340M":{sln:[30115,60232,49781]},"10M\u201320M":{sln:[30697,61394,50428]}},'8"':{"50M\u2013800M":{std:[28599,57196,48174],sln:[31483,62967,50256]},"30M\u201340M":{sln:[31594,63188,50378]},"10M\u201320M":{sln:[35390,70782,51026]}}}},
+  "SAF 6000":{type:"saf",materials:["Standard C/ST","DW Approved"],flanges:['6"','8"','10"'],prices:{'6"':{"50M\u2013800M":{std:[42480.56,54368.06],sln:[44348.61,55330.56]},"30M\u201340M":{sln:[44702.78,55683.33]},"10M\u201320M":{sln:[45865.28,58551.39]}},'8"':{"50M\u2013800M":{std:[43005.56,54433.33],sln:[44562.50,55397.22]},"30M\u201340M":{sln:[44916.67,55748.61]},"10M\u201320M":{sln:[46079.17,59187.50]}},'10"':{"50M\u2013800M":{std:[43506.94,54597.22],sln:[44776.39,55559.72]},"30M\u201340M":{sln:[45127.78,55913.89]},"10M\u201320M":{sln:[48606.94,59929.17]}}}},
+  "EBS 10K On-Line":{type:"screen",materials:["Standard C/ST","DW Approved"],flanges:['8"','10"','12"','14"','16" HF'],prices:{'8"':{"50M\u2013800M Std":[50648.61,60929.17],"50M\u2013800M SLN":[54466.67,64409.72],"30M\u201340M SLN":[55040.28,64984.72],"10M\u201320M SLN":[72555.56,80195.83]},'10"':{"50M\u2013800M Std":[52459.72,64122.22],"50M\u2013800M SLN":[56277.78,69666.67],"30M\u201340M SLN":[56851.39,70268.06],"10M\u201320M SLN":[75204.17,88898.61]},'12"':{"50M\u2013800M Std":[53319.44,66976.39],"50M\u2013800M SLN":[57138.89,70633.33],"30M\u201340M SLN":[57711.11,71234.72],"10M\u201320M SLN":[75526.39,88213.89]},'14"':{"50M\u2013800M Std":[61184.72,72202.78],"50M\u2013800M SLN":[65002.78,75683.33],"30M\u201340M SLN":[65576.39,76258.33],"10M\u201320M SLN":[76372.22,83384.72]},'16" HF':{"50M\u2013800M Std":[77530.56,null],"50M\u2013800M SLN":[81666.67,null],"30M\u201340M SLN":[82690.28,null],"10M\u201320M SLN":[null,null]}}},
+  "EBS 10K In-Line":{type:"screen",materials:["Standard C/ST"],flanges:['8"','10"','12"','14"','16" HF'],prices:{'8"':{"50M\u2013800M Std":[65781],"50M\u2013800M SLN":[69410],"30M\u201340M SLN":[69954],"10M\u201320M SLN":[85207]},'10"':{"50M\u2013800M Std":[68821],"50M\u2013800M SLN":[72957],"30M\u201340M SLN":[73982],"10M\u201320M SLN":[85861]},'12"':{"50M\u2013800M Std":[70460],"50M\u2013800M SLN":[74596],"30M\u201340M SLN":[75621],"10M\u201320M SLN":[87500]},'14"':{"50M\u2013800M Std":[71810],"50M\u2013800M SLN":[75946],"30M\u201340M SLN":[76971],"10M\u201320M SLN":[88850]},'16" HF':{"50M\u2013800M Std":[77531],"50M\u2013800M SLN":[81667],"30M\u201340M SLN":[82690],"10M\u201320M SLN":[null]}}},
+  "EBS 15K On-Line":{type:"screen",materials:["Standard C/ST","DW Approved"],flanges:['12"','14"','16"','18"','20"'],prices:{'12"':{"50M\u2013800M Std":[95627.78,109015.28],"50M\u2013800M SLN":[100477.78,114544.44],"30M\u201340M SLN":[101150,115309.72],"10M\u201320M SLN":[null,null]},'14"':{"50M\u2013800M Std":[95848.61,109266.67],"50M\u2013800M SLN":[100700,114798.61],"30M\u201340M SLN":[101369.44,115562.50],"10M\u201320M SLN":[null,null]},'16"':{"50M\u2013800M Std":[96066.67,109516.67],"50M\u2013800M SLN":[100916.67,115045.83],"30M\u201340M SLN":[101588.89,115812.50],"10M\u201320M SLN":[null,null]},'18"':{"50M\u2013800M Std":[99650,113601.39],"50M\u2013800M SLN":[104501.39,119130.56],"30M\u201340M SLN":[105172.22,119897.22],"10M\u201320M SLN":[null,null]},'20"':{"50M\u2013800M Std":[102756.94,117140.28],"50M\u2013800M SLN":[107605.56,122669.44],"30M\u201340M SLN":[108277.78,123437.50],"10M\u201320M SLN":[null,null]}}},
+  "EBS 15K In-Line":{type:"screen",materials:["Standard C/ST"],flanges:['12"','14"','16"','18"','20"'],prices:{'12"':{"50M\u2013800M Std":[102181.94],"50M\u2013800M SLN":[107031.94],"30M\u201340M SLN":[107704.17],"10M\u201320M SLN":[null]},'14"':{"50M\u2013800M Std":[102402.78],"50M\u2013800M SLN":[107254.17],"30M\u201340M SLN":[107923.61],"10M\u201320M SLN":[null]},'16"':{"50M\u2013800M Std":[102620.83],"50M\u2013800M SLN":[107470.83],"30M\u201340M SLN":[108143.06],"10M\u201320M SLN":[null]},'18"':{"50M\u2013800M Std":[106204.17],"50M\u2013800M SLN":[111055.56],"30M\u201340M SLN":[111726.39],"10M\u201320M SLN":[null]},'20"':{"50M\u2013800M Std":[109311.11],"50M\u2013800M SLN":[114161.11],"30M\u201340M SLN":[114831.94],"10M\u201320M SLN":[null]}}},
+  "Omega":{type:"screen",materials:["Standard C/ST"],flanges:['8" (18K)','10" (18K)','12" (18K)','10" (36K)','12" (36K)','14" (36K)','16" (36K)','16" (54K)','18" (54K)','20" (54K)'],prices:{'8" (18K)':{"50M\u2013500M SLN":[158393.65],"30M\u201340M SLN":[158734.92],"10M\u201320M SLN":[164574.60]},'10" (18K)':{"50M\u2013500M SLN":[159158.73],"30M\u201340M SLN":[159500],"10M\u201320M SLN":[165338.10]},'12" (18K)':{"50M\u2013500M SLN":[160831.75],"30M\u201340M SLN":[161169.84],"10M\u201320M SLN":[167012.70]},'10" (36K)':{"50M\u2013500M SLN":[224733.33],"30M\u201340M SLN":[225414.29],"10M\u201320M SLN":[237093.65]},'12" (36K)':{"50M\u2013500M SLN":[226523.81],"30M\u201340M SLN":[227203.17],"10M\u201320M SLN":[238882.54]},'14" (36K)':{"50M\u2013500M SLN":[228338.10],"30M\u201340M SLN":[229017.46],"10M\u201320M SLN":[240695.24]},'16" (36K)':{"50M\u2013500M SLN":[229963.49],"30M\u201340M SLN":[230642.86],"10M\u201320M SLN":[242322.22]},'16" (54K)':{"50M\u2013500M SLN":[344833.33],"30M\u201340M SLN":[349468.25],"10M\u201320M SLN":[363373.02]},'18" (54K)':{"50M\u2013500M SLN":[346892.06],"30M\u201340M SLN":[351528.57],"10M\u201320M SLN":[365431.75]},'20" (54K)':{"50M\u2013500M SLN":[348952.38],"30M\u201340M SLN":[353587.30],"10M\u201320M SLN":[367492.06]}}},
+  "ABF On-Line":{type:"abf",materials:["Standard C/ST"],flanges:['3" (ABF-3000)','4" (ABF-3000)','6" (ABF-3000)','8" (ABF-6000)','10" (ABF-6000)','12" (ABF-6000)','14" (ABF-6000)','8" (ABF-10000)','10" (ABF-10000)','12" (ABF-10000)','14" (ABF-10000)','16" HF (ABF-10000)','14" (ABF-15000)','16" (ABF-15000)','18" (ABF-15000)','20" (ABF-15000)'],prices:{'3" (ABF-3000)':{perf:20722,wedge:27201},'4" (ABF-3000)':{perf:21621,wedge:28185},'6" (ABF-3000)':{perf:22406,wedge:29167},'8" (ABF-6000)':{perf:27833,wedge:32443},'10" (ABF-6000)':{perf:29011,wedge:33756},'12" (ABF-6000)':{perf:30551,wedge:35231},'14" (ABF-6000)':{perf:32193,wedge:37115},'8" (ABF-10000)':{perf:40365,wedge:48174},'10" (ABF-10000)':{perf:41408,wedge:49306},'12" (ABF-10000)':{perf:44332,wedge:52599},'14" (ABF-10000)':{perf:45793,wedge:54319},'16" HF (ABF-10000)':{perf:59531,wedge:65299},'14" (ABF-15000)':{perf:84560,wedge:89582},'16" (ABF-15000)':{perf:86563,wedge:91597},'18" (ABF-15000)':{perf:88282,wedge:93613},'20" (ABF-15000)':{perf:89447,wedge:95661}}},
+  "ABF In-Line":{type:"abf",materials:["Standard C/ST"],flanges:['8" (ABF-10000)','10" (ABF-10000)','12" (ABF-10000)','14" (ABF-10000)','16" HF (ABF-10000)','14" (ABF-15000)','16" (ABF-15000)','18" (ABF-15000)','20" (ABF-15000)'],prices:{'8" (ABF-10000)':{perf:50456,wedge:60218},'10" (ABF-10000)':{perf:51757,wedge:61635},'12" (ABF-10000)':{perf:54003,wedge:64057},'14" (ABF-10000)':{perf:55414,wedge:65749},'16" HF (ABF-10000)':{perf:74414,wedge:77003},'14" (ABF-15000)':{perf:90479,wedge:95851},'16" (ABF-15000)':{perf:92622,wedge:98008},'18" (ABF-15000)':{perf:89114,wedge:94494},'20" (ABF-15000)':{perf:95711,wedge:96563}}},
+  "SK Nova":{type:"disc",materials:["Classic","Aggressive","Sea Water"],flanges:['3" Nova Single','4" Nova Single','3" Nova Plus Single','4" Nova Plus Single','4" Nova Dual','6" Nova Plus Dual','6" Nova Trio','6" Nova Plus Trio','8" Nova Plus Trio','2x2" Battery/4" Int','3x2" Battery/4" Int','4x2" Battery/4" Int','5x2" Battery/4" Int','6x2" Battery/4" Int','3x3" Nova Plus/6" manifold','4x3" Nova Plus/6" manifold','5x3" Nova Plus/6" manifold','6x3" Nova Plus/6" manifold','7x3" Nova Plus/6" manifold','8x3" Nova Plus/6" manifold','3x4" Nova Plus/10" manifold','4x4" Nova Plus/10" manifold','5x4" Nova Plus/10" manifold','6x4" Nova Plus/10" manifold','3x4" Nova Plus/12" manifold','4x4" Nova Plus/12" manifold','5x4" Nova Plus/12" manifold','6x4" Nova Plus/12" manifold','7x4" Nova Plus/12" manifold','8x4" Nova Plus/12" manifold'],prices:{'3" Nova Single':[6453.97,7744.44,8390.48],'4" Nova Single':[7479.37,8974.60,9723.81],'3" Nova Plus Single':[9149.21,10980.95,11893.65],'4" Nova Plus Single':[9742.86,11692.06,12666.67],'4" Nova Dual':[14755.56,17706.35,19182.54],'6" Nova Plus Dual':[17406.35,20887.30,22628.57],'6" Nova Trio':[23761.90,28515.87,30892.06],'6" Nova Plus Trio':[26857.14,32226.98,34914.29],'8" Nova Plus Trio':[28387.30,34065.08,36904.76],'2x2" Battery/4" Int':[6892.06,8960.32,10338.10],'3x2" Battery/4" Int':[8468.25,11009.52,12703.17],'4x2" Battery/4" Int':[10787.30,14022.22,16180.95],'5x2" Battery/4" Int':[13752.38,17879.37,20630.16],'6x2" Battery/4" Int':[16504.76,21455.56,24757.14],'3x3" Nova Plus/6" manifold':[17020.63,22126.98,25530.16],'4x3" Nova Plus/6" manifold':[20379.37,26493.65,30568.25],'5x3" Nova Plus/6" manifold':[23988.89,31185.71,35984.13],'6x3" Nova Plus/6" manifold':[30577.78,39752.38,45868.25],'7x3" Nova Plus/6" manifold':[34265.08,44546.03,51398.41],'8x3" Nova Plus/6" manifold':[37953.97,49338.10,56930.16],'3x4" Nova Plus/10" manifold':[33463.49,43503.17,50195.24],'4x4" Nova Plus/10" manifold':[45188.89,58746.03,67784.13],'5x4" Nova Plus/10" manifold':[57369.84,74580.95,86055.56],'6x4" Nova Plus/10" manifold':[64409.52,83733.33,96614.29],'3x4" Nova Plus/12" manifold':[35136.51,45677.78,52706.35],'4x4" Nova Plus/12" manifold':[47449.21,61684.13,71173.02],'5x4" Nova Plus/12" manifold':[60238.10,78309.52,90357.14],'6x4" Nova Plus/12" manifold':[66342.86,86246.03,99514.29],'7x4" Nova Plus/12" manifold':[73792.06,95930.16,110688.89],'8x4" Nova Plus/12" manifold':[81242.86,105615.87,121865.08]}},
+  "2in SK":{type:"disc",materials:["Classic","Aggressive","Sea Water"],flanges:['2" SK Compact Int','2" SK Compact Ext','2" SK Compact AAF','2x2" SK/4" Int','3x2" SK/4" Int','4x2" SK/4" Int','5x2" SK/4" Int','6x2" SK/4" Int','2x2" SK/4" Ext','3x2" SK/4" Ext','4x2" SK/4" Ext','5x2" SK/4" Ext','6x2" SK/4" Ext','2x2" SK/4" AAF','3x2" SK/4" AAF','4x2" SK/4" AAF','5x2" SK/4" AAF','6x2" SK/4" AAF'],prices:{'2" SK Compact Int':[5243,5768,8360],'2" SK Compact Ext':[4729,4870,7094],'2" SK Compact AAF':[8895,8868,12032],'2x2" SK/4" Int':[6892,9308,15117],'3x2" SK/4" Int':[8468,12121,18740],'4x2" SK/4" Int':[10787,15606,24486],'5x2" SK/4" Int':[13752,19838,30876],'6x2" SK/4" Int':[16505,23808,37049],'2x2" SK/4" Ext':[10551,16649,27600],'3x2" SK/4" Ext':[13671,22494,35238],'4x2" SK/4" Ext':[17233,31771,45878],'5x2" SK/4" Ext':[20571,35027,56270],'6x2" SK/4" Ext':[23729,40971,66465],'2x2" SK/4" AAF':[16256,24051,32584],'3x2" SK/4" AAF':[20014,28441,44075],'4x2" SK/4" AAF':[23687,34922,50419],'5x2" SK/4" AAF':[28760,42803,65283],'6x2" SK/4" AAF':[33171,50025,73270]}},
+  "3in SK":{type:"disc",materials:["Classic","Aggressive","Sea Water"],flanges:['3x3" SK/6" Int','4x3" SK/6" Int','5x3" SK/6" Int','6x3" SK/6" Int','7x3" SK/6" Int','8x3" SK/6" Int','3x3" SK/6" Ext','4x3" SK/6" Ext','5x3" SK/6" Ext','6x3" SK/6" Ext','7x3" SK/6" Ext','8x3" SK/6" Ext'],prices:{'3x3" SK/6" Int':[13492,18459,33041],'4x3" SK/6" Int':[17021,23641,42941],'5x3" SK/6" Int':[20379,28654,52643],'6x3" SK/6" Int':[23989,33922,62637],'7x3" SK/6" Int':[28368,39957,73514],'8x3" SK/6" Int':[33094,46337,84792],'3x3" SK/6" Ext':[22865,30010,57630],'4x3" SK/6" Ext':[30494,40021,73189],'5x3" SK/6" Ext':[32838,44744,89900],'6x3" SK/6" Ext':[39443,53732,102784],'7x3" SK/6" Ext':[44617,61289,118362],'8x3" SK/6" Ext':[49938,68990,134102]}},
+  "4in Galaxy Batteries":{type:"disc",materials:["Classic","Aggressive","Sea Water"],flanges:['4x4" Gal 10" Int','5x4" Gal 10" Int','6x4" Gal 10" Int','8x4" Gal 10" Int 2-row','10x4" Gal 10" Int 2-row','12x4" Gal 10" Int 2-row','6x4" Gal 12" Int','8x4" Gal 12" Int 2-row','10x4" Gal 12" Int 2-row','12x4" Gal 12" Int 2-row','14x4" Gal 12" Int 2-row','14x4" Gal 14" Int 2-row','16x4" Gal 14" Int 2-row','16x4" Gal 16" Int 2-row','4x4" Gal 10" Ext','5x4" Gal 10" Ext','6x4" Gal 10" Ext','8x4" Gal 10" Ext 2-row','10x4" Gal 10" Ext 2-row','12x4" Gal 10" Ext 2-row','6x4" Gal 12" Ext','8x4" Gal 12" Ext 2-row','10x4" Gal 12" Ext 2-row','12x4" Gal 12" Ext 2-row','14x4" Gal 12" Ext 2-row','14x4" Gal 14" Ext 2-row','16x4" Gal 14" Ext 2-row','16x4" Gal 16" Ext 2-row'],prices:{'4x4" Gal 10" Int':[45189,61606,88694],'5x4" Gal 10" Int':[57370,77968,111749],'6x4" Gal 10" Int':[61224,84270,120548],'8x4" Gal 10" Int 2-row':[76946,108559,163956],'10x4" Gal 10" Int 2-row':[91543,130638,182095],'12x4" Gal 10" Int 2-row':[109852,156763,218511],'6x4" Gal 12" Int':[66343,90352,126183],'8x4" Gal 12" Int 2-row':[81243,113246,168251],'10x4" Gal 12" Int 2-row':[96938,135660,191195],'12x4" Gal 12" Int 2-row':[113971,153079,227040],'14x4" Gal 12" Int 2-row':[144865,202810,289729],'14x4" Gal 14" Int 2-row':[152467,213454,312841],'16x4" Gal 14" Int 2-row':[175340,245471,350673],'16x4" Gal 16" Int 2-row':[184105,257744,368206],'4x4" Gal 10" Ext':[61798,100113,155451],'5x4" Gal 10" Ext':[70225,113765,178121],'6x4" Gal 10" Ext':[84270,136517,213744],'8x4" Gal 10" Ext 2-row':[112360,182024,259084],'10x4" Gal 10" Ext 2-row':[140451,227530,356243],'12x4" Gal 10" Ext 2-row':[168540,273035,427489],'6x4" Gal 12" Ext':[87640,139887,197683],'8x4" Gal 12" Ext 2-row':[116854,186517,263578],'10x4" Gal 12" Ext 2-row':[146068,233148,329473],'12x4" Gal 12" Ext 2-row':[175283,279776,395367],'14x4" Gal 12" Ext 2-row':[193905,319941,524816],'14x4" Gal 14" Ext 2-row':[232687,383932,604984],'16x4" Gal 14" Ext 2-row':[265927,438779,691411],'16x4" Gal 16" Ext 2-row':[279224,460717,725981]}},
+  "4in Galaxy Modules":{type:"disc",materials:["Classic","Aggressive","Sea Water"],flanges:['3x4" mod 8"','4x4" mod 8"','5x4" mod 8"','6x4" mod 8"','4x4" mod 10"','5x4" mod 10"','6x4" mod 10"','8x4" mod 10" 2-row','10x4" mod 10" 2-row','12x4" mod 10" 2-row','6x4" mod 12"','8x4" mod 12" 2-row','10x4" mod 12" 2-row','12x4" mod 12" 2-row'],prices:{'3x4" mod 8"':[28592,29613,32424],'4x4" mod 8"':[34579,35941,39689],'5x4" mod 8"':[43779,45479,50165],'6x4" mod 8"':[52978,55017,60640],'4x4" mod 10"':[38392,39751,43498],'5x4" mod 10"':[48873,50570,55259],'6x4" mod 10"':[57149,59187,64810],'8x4" mod 10" 2-row':[63349,66070,73567],'10x4" mod 10" 2-row':[74548,77948,87321],'12x4" mod 10" 2-row':[89460,93538,104786],'6x4" mod 12"':[59305,61346,66968],'8x4" mod 12" 2-row':[67648,70367,77867],'10x4" mod 12" 2-row':[84560,87960,97332],'12x4" mod 12" 2-row':[98840,102917,114165]}},
+  "10in Super Galaxy":{type:"disc",materials:["Classic","Aggressive","Sea Water"],flanges:['2x10" Horiz','3x10" Horiz','4x10" Horiz','2x10" Vert','3x10" Vert','4x10" Vert'],prices:{'2x10" Horiz':[51433,54610,64352],'3x10" Horiz':[73797,74468,91065],'4x10" Horiz':[92137,96316,118992],'2x10" Vert':[60378,62554,74068],'3x10" Vert':[77152,81916,96527],'4x10" Vert':[93924,99292,121421]}},
+};
+
+const FAMILIES = [
+  {group:"SAF-X Screen Filters",items:["SAF-X 1500","SAF-X 3000","SAF-X 4500","SAF 6000"]},
+  {group:"EBS Screen Filters",items:["EBS 10K On-Line","EBS 10K In-Line","EBS 15K On-Line","EBS 15K In-Line"]},
+  {group:"Omega",items:["Omega"]},
+  {group:"ABF Brush Filters",items:["ABF On-Line","ABF In-Line"]},
+  {group:"Disc Filters — SpinKlin / Galaxy",items:["SK Nova","2in SK","3in SK","4in Galaxy Batteries","4in Galaxy Modules","10in Super Galaxy"]},
+];
+const FLBL = {"2in SK":'2" SpinKlin',"3in SK":'3" SpinKlin',"4in Galaxy Batteries":'4" Galaxy Batteries',"4in Galaxy Modules":'4" Galaxy Modules',"10in Super Galaxy":'10" Super Galaxy'};
+
+const fmt = v => v==null?'':'$'+Number(v).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+const uniq = (arr,fn) => [...new Set(arr.map(fn))];
+
+function getFilterPrice(fd,mat,flange,micron,nozzle,abf){
+  const mi=fd.materials.indexOf(mat); if(mi<0) return null;
+  if(fd.type==='disc'){const a=fd.prices[flange];return a?a[mi]:null;}
+  if(fd.type==='abf'){if(!abf||!flange)return null;const o=fd.prices[flange];return o?o[abf]:null;}
+  if(fd.type==='screen'){if(!micron||!flange)return null;const a=fd.prices[flange]&&fd.prices[flange][micron];return a?a[mi]:null;}
+  if(fd.type==='saf'){if(!micron||!nozzle||!flange)return null;const obj=fd.prices[flange]&&fd.prices[flange][micron];const a=obj&&obj[nozzle];return a?a[mi]:null;}
+  return null;
+}
+
+const {useState,useMemo,createElement:h} = React;
+
+// ---- Radio button component ----
+function RB({name,id,val,cur,onChange,label}){
+  return h('div',{className:'rb'},
+    h('input',{type:'radio',name,id,checked:cur===val,onChange,readOnly:false}),
+    h('label',{htmlFor:id},label)
+  );
+}
+
+// ---- Stepped CP selector for SAF/EBS/Omega and ABF ----
+const fmtPower = pw => {
+  const map = {
+    '115/1/60':'115V / Single Phase / 60Hz',
+    '460/3/60':'460V / Three Phase / 60Hz',
+    'Single Phase 120V':'Single Phase 120V',
+    'Single Phase 230V':'Single Phase 230V',
+    'Three Phase 230V':'Three Phase 230V',
+    'Three Phase 460V':'Three Phase 460V',
+    '460V Three Phase':'Three Phase 460V',
+  };
+  return map[pw]||pw;
+};
+
+function SteppedCPSelector({panels,levelKey,onSelect}){
+  const [filters,setFilters]=useState('');
+  const [power,setPower]=useState('');
+  const [solenoid,setSolenoid]=useState('');
+  const [chosen,setChosen]=useState(null);
+
+  const hasFiltersStep = panels.some(p=>p.filters!=null);
+  const hasSolenoidStep = panels.some(p=>p.solenoid!=null);
+
+  // Derive options at each level
+  const filterOpts = hasFiltersStep ? [...new Set(panels.map(p=>p.filters))].sort((a,b)=>a-b) : [];
+
+  const afterFilters = hasFiltersStep && filters
+    ? panels.filter(p=>p.filters===Number(filters))
+    : (hasFiltersStep ? [] : panels);
+
+  const powerOpts = afterFilters.length ? [...new Set(afterFilters.map(p=>p.power))].filter(Boolean) : [];
+
+  // Auto-resolve power when only one option
+  const effectivePower = powerOpts.length===1 ? powerOpts[0] : power;
+
+  const afterPower = effectivePower ? afterFilters.filter(p=>p.power===effectivePower) : [];
+
+  // Only show solenoid dropdown when multiple distinct values exist
+  const solOpts = hasSolenoidStep ? [...new Set(afterPower.map(p=>p.solenoid))].filter(Boolean) : [];
+  const needsSolPick = solOpts.length > 1;
+
+  // Auto-set solenoid when only one value (or not applicable)
+  const effectiveSol = needsSolPick ? solenoid : (solOpts.length===1 ? solOpts[0] : '');
+
+  const candidates = hasSolenoidStep && effectiveSol
+    ? afterPower.filter(p=>p.solenoid===effectiveSol)
+    : (!hasSolenoidStep ? afterPower : []);
+
+  // Notify parent whenever candidates change
+  useMemo(()=>{
+    if(candidates.length===1){onSelect(candidates[0]);}
+    else{onSelect(null);}
+  },[candidates.length, candidates[0]&&candidates[0].d, effectivePower]);
+
+  function reset(fromStep){
+    if(fromStep<=1){setPower('');setSolenoid('');setChosen(null);}
+    if(fromStep===2){setSolenoid('');setChosen(null);}
+  }
+
+  const sel = (candidates.length===1) ? candidates[0] : chosen;
+
+  return h('div',null,
+    // Step 1: number of filters
+    hasFiltersStep && h('div',null,
+      h('span',{className:'label'},'Number of filters controlled'),
+      h('select',{value:filters,onChange:e=>{setFilters(e.target.value);reset(1);}},
+        h('option',{value:''},'\u2014 Select \u2014'),
+        filterOpts.map(n=>h('option',{key:n,value:n},n+' filter'+(n>1?'s':'')))
+      )
+    ),
+    // Step 2: power supply (show once filters selected, or immediately if no filter step)
+    (!hasFiltersStep||(hasFiltersStep&&filters)) && powerOpts.length>0 && h('div',null,
+      h('span',{className:'label'},'Power supply'),
+      powerOpts.length===1
+        ? h('div',{style:{fontSize:'13px',padding:'4px 0 8px',fontWeight:'500'}},fmtPower(powerOpts[0]))
+        : h('select',{value:effectivePower,onChange:e=>{setPower(e.target.value);reset(2);}},
+            h('option',{value:''},'— Select —'),
+            powerOpts.map(pw=>h('option',{key:pw,value:pw},fmtPower(pw)))
+          )
+    ),
+    // Step 3: solenoid — only when multiple options exist
+    power && needsSolPick && h('div',null,
+      h('span',{className:'label'},'Solenoid voltage'),
+      h('select',{value:solenoid,onChange:e=>setSolenoid(e.target.value)},
+        h('option',{value:''},'\u2014 Select \u2014'),
+        solOpts.map(s=>h('option',{key:s,value:s},s))
+      )
+    ),
+    // Step 4: final disambiguation (multiple candidates remain after all filters)
+    candidates.length>1 && (!needsSolPick||(needsSolPick&&effectiveSol)) && h('div',null,
+      h('span',{className:'label'},'Select specific panel'),
+      h('select',{value:chosen?JSON.stringify({d:chosen.d,p:chosen.p}):'',
+        onChange:e=>{
+          if(!e.target.value){setChosen(null);onSelect(null);return;}
+          const ref=JSON.parse(e.target.value);
+          const p=candidates.find(c=>c.d===ref.d&&c.p===ref.p);
+          setChosen(p||null);
+          onSelect(p||null);
+        }},
+        h('option',{value:''},'\u2014 Select \u2014'),
+        candidates.map((p,i)=>h('option',{key:i,value:JSON.stringify({d:p.d,p:p.p})},p.d))
+      )
+    ),
+    // Price display
+    sel && h('div',{className:'price-tag'},fmt(sel.p))
+  );
+}
+
+function App(){
+  const [items,setItems]=useState([]);
+  const [ctr,setCtr]=useState(0);
+  const [globalMult,setGlobalMult]=useState('');
+  const [customer,setCustomer]=useState('');
+  const [project,setProject]=useState('');
+
+  // CP state
+  const [cpInclude,setCpInclude]=useState(false);
+  const [cpFtype,setCpFtype]=useState('');
+  const [cpLevel,setCpLevel]=useState('');
+  const [cpChosen,setCpChosen]=useState(null);
+
+  // Filter state
+  const [fam,setFam]=useState('');
+  const [mat,setMat]=useState('');
+  const [flange,setFlange]=useState('');
+  const [micron,setMicron]=useState('');
+  const [nozzle,setNozzle]=useState('');
+  const [abf,setAbf]=useState('');
+
+  const fd=fam?FD[fam]:null;
+
+  // Which CP pool to use
+  const cpPool=useMemo(()=>{
+    if(!cpFtype||!cpLevel) return [];
+    if(cpFtype==='SAF_EBS_Omega') return (CP_SAF[cpLevel]||[]);
+    if(cpFtype==='ABF_MAP') return (CP_ABF[cpLevel]||[]);
+    if(cpFtype==='Disc') return (CP_DISC[cpLevel]||[]);
+    return [];
+  },[cpFtype,cpLevel]);
+
+  // CP key for re-mounting SteppedCPSelector when pool changes
+  const cpPoolKey=cpFtype+'_'+cpLevel;
+
+  const microns=useMemo(()=>{
+    if(!fd||!flange||fd.type==='disc'||fd.type==='abf') return [];
+    return Object.keys(fd.prices[flange]||{});
+  },[fd,flange]);
+
+  const hasSafStd=useMemo(()=>{
+    if(!fd||fd.type!=='saf'||!flange||!micron) return false;
+    return !!(fd.prices[flange]&&fd.prices[flange][micron]&&fd.prices[flange][micron].std);
+  },[fd,flange,micron]);
+
+  const filterPrice=useMemo(()=>{
+    if(!fd||!mat) return null;
+    if(fd.type==='disc'&&flange) return getFilterPrice(fd,mat,flange,null,null,null);
+    if(fd.type==='abf'&&flange&&abf) return getFilterPrice(fd,mat,flange,null,null,abf);
+    if(fd.type==='screen'&&flange&&micron) return getFilterPrice(fd,mat,flange,micron,null,null);
+    if(fd.type==='saf'&&flange&&micron&&nozzle) return getFilterPrice(fd,mat,flange,micron,nozzle,null);
+    return null;
+  },[fd,mat,flange,micron,nozzle,abf]);
+
+  const filterReady=filterPrice!==null&&filterPrice!==undefined&&!isNaN(filterPrice);
+
+  function addCP(){
+    if(!cpChosen) return;
+    const id=ctr+1; setCtr(id);
+    setItems(prev=>[...prev,{id,type:'cp',desc:cpChosen.d,listPrice:cpChosen.p,qty:1,itemMult:0.50}]);
+  }
+
+  function addFilter(){
+    if(!filterReady) return;
+    const id=ctr+1; setCtr(id);
+    const parts=[fam,flange];
+    if(micron) parts.push(micron);
+    if(nozzle) parts.push(nozzle==='std'?'Standard Nozzles':'SLN Nozzles');
+    if(abf) parts.push(abf==='perf'?'Perforated (500\u20133500\u00b5)':'Wedgewire (200\u2013800\u00b5)');
+    parts.push(mat);
+    setItems(prev=>[...prev,{id,type:'filter',desc:parts.join(' \u00b7 '),listPrice:filterPrice,qty:1,itemMult:0.50}]);
+  }
+
+  function setQty(id,delta){setItems(prev=>prev.map(i=>i.id===id?{...i,qty:Math.max(1,i.qty+delta)}:i));}
+  function setItemMult(id,val,type){
+    const minMult=type==='cp'?0.50:0.45;
+    const parsed=parseFloat(val);
+    const clamped=isNaN(parsed)?minMult:Math.min(1,Math.max(minMult,parsed));
+    setItems(prev=>prev.map(i=>i.id===id?{...i,itemMult:Math.round(clamped*10000)/10000}:i));
+  }
+  function remove(id){setItems(prev=>prev.filter(i=>i.id!==id));}
+
+  // Per-item net price calculation
+  function itemNet(item){
+    const listTotal=item.listPrice*item.qty;
+    const mult=item.itemMult!=null?item.itemMult:1;
+    const globalM=globalMult!==''?Math.min(1,Math.max(0,parseFloat(globalMult)||1)):1;
+    return listTotal*mult*globalM;
+  }
+  function itemNetUnit(item){return itemNet(item)/item.qty;}
+
+  const listTotal=items.reduce((s,i)=>s+i.listPrice*i.qty,0);
+  const netTotal=items.reduce((s,i)=>s+itemNet(i),0);
+  const totalDiscount=listTotal-netTotal;
+
+  const today=new Date().toLocaleDateString('en-US',{year:'numeric',month:'long',day:'numeric'});
+
+  // Disc panel available levels
+  const discLevels=['L2'];
+  const safLevels=['L1','L2'];
+  const abfLevels=['L1','L2'];
+  const availLevels=cpFtype==='Disc'?discLevels:cpFtype==='ABF_MAP'?abfLevels:safLevels;
+
+  const [activeTab,setActiveTab]=useState('build');
+
+  return h('div',{className:'app-wrap'},
+
+    // Tab bar (mobile only)
+    h('div',{className:'tab-bar'},
+      h('button',{className:'tab-btn'+(activeTab==='build'?' active':''),onClick:()=>setActiveTab('build')},'🔧 Build'),
+      h('button',{className:'tab-btn'+(activeTab==='quote'?' active':''),onClick:()=>setActiveTab('quote')},'📋 Quote'+(items.length>0?' ('+items.length+')':''))
+    ),
+
+    h('div',{className:'main-desktop'},
+
+    // ===== LEFT / BUILD PANEL =====
+    h('div',{className:'desktop-col panel'+(activeTab==='build'?' active':'')},
+
+      h('div',{className:'sect'},'Step 1 \u2014 Control Panel'),
+      h('div',{className:'rbgroup'},
+        h(RB,{name:'cpinc',id:'cpy',val:true,cur:cpInclude,onChange:()=>setCpInclude(true),label:'Include'}),
+        h(RB,{name:'cpinc',id:'cpn',val:false,cur:cpInclude,onChange:()=>{setCpInclude(false);setCpChosen(null);},label:'No controller'})
+      ),
+
+      cpInclude && h('div',null,
+        h('span',{className:'label'},'Filter type (for controller)'),
+        h('div',{className:'rbgroup'},
+          h(RB,{name:'cpft',id:'cpftS',val:'SAF_EBS_Omega',cur:cpFtype,onChange:()=>{setCpFtype('SAF_EBS_Omega');setCpLevel('');setCpChosen(null);},label:'SAF / EBS / Omega'}),
+          h(RB,{name:'cpft',id:'cpftA',val:'ABF_MAP',cur:cpFtype,onChange:()=>{setCpFtype('ABF_MAP');setCpLevel('');setCpChosen(null);},label:'ABF / MAP'}),
+          h(RB,{name:'cpft',id:'cpftD',val:'Disc',cur:cpFtype,onChange:()=>{setCpFtype('Disc');setCpLevel('L2');setCpChosen(null);},label:'Disc'})
+        ),
+
+        cpFtype && cpFtype!=='Disc' && h('div',null,
+          h('span',{className:'label'},'Controller level'),
+          h('div',{className:'rbgroup'},
+            availLevels.map(l=>h(RB,{key:l,name:'cplv',id:'cplv'+l,val:l,cur:cpLevel,onChange:()=>{setCpLevel(l);setCpChosen(null);},label:l+' / '+l+'+'}))
+          )
+        ),
+
+        cpPool.length>0 && h('div',null,
+          h(SteppedCPSelector,{key:cpPoolKey,panels:cpPool,levelKey:cpPoolKey,onSelect:p=>{setCpChosen(p);}}),
+          h('button',{className:'addbtn',style:{marginTop:'6px'},disabled:!cpChosen,onClick:addCP},'+ Add Control Panel')
+        )
+      ),
+
+      h('div',{style:{marginTop:'16px'}}),
+
+      // ===== FILTER SECTION =====
+      h('div',{className:'sect'},'Step 2 \u2014 Filter Body'),
+      h('span',{className:'label'},'Filter family'),
+      h('select',{value:fam,onChange:e=>{setFam(e.target.value);setMat('');setFlange('');setMicron('');setNozzle('');setAbf('');}},
+        h('option',{value:''},'\u2014 Select \u2014'),
+        FAMILIES.map(g=>h('optgroup',{key:g.group,label:g.group},
+          g.items.map(k=>h('option',{key:k,value:k},FLBL[k]||k))
+        ))
+      ),
+
+      fd && h('div',null,
+        h('span',{className:'label'},'Material'),
+        h('div',{className:'rbgroup'},
+          fd.materials.map(m=>h(RB,{key:m,name:'fmat',id:'fmat'+m,val:m,cur:mat,onChange:()=>{setMat(m);setFlange('');setMicron('');setNozzle('');setAbf('');},label:m}))
+        ),
+
+        mat && h('div',null,
+          h('span',{className:'label'},fd.type==='disc'?'Configuration':'Flange size'),
+          h('select',{value:flange,onChange:e=>{setFlange(e.target.value);setMicron('');setNozzle('');setAbf('');}},
+            h('option',{value:''},'\u2014 Select \u2014'),
+            fd.flanges.map(f=>h('option',{key:f,value:f},f))
+          ),
+
+          flange && fd.type==='abf' && h('div',null,
+            h('span',{className:'label'},'Screen type'),
+            h('div',{className:'rbgroup'},
+              h(RB,{name:'abft',id:'abftp',val:'perf',cur:abf,onChange:()=>setAbf('perf'),label:'Perforated (500\u20133500\u00b5)'}),
+              h(RB,{name:'abft',id:'abftw',val:'wedge',cur:abf,onChange:()=>setAbf('wedge'),label:'Wedgewire (200\u2013800\u00b5)'})
+            )
+          ),
+
+          flange && (fd.type==='screen'||fd.type==='saf') && h('div',null,
+            h('span',{className:'label'},'Screen / filtration range'),
+            h('select',{value:micron,onChange:e=>{setMicron(e.target.value);setNozzle('');}},
+              h('option',{value:''},'\u2014 Select \u2014'),
+              microns.map(m=>h('option',{key:m,value:m},m))
+            ),
+            micron && fd.type==='saf' && h('div',null,
+              h('span',{className:'label'},'Nozzle type'),
+              h('div',{className:'rbgroup'},
+                hasSafStd && h(RB,{name:'noz',id:'nozstd',val:'std',cur:nozzle,onChange:()=>setNozzle('std'),label:'Standard nozzles'}),
+                h(RB,{name:'noz',id:'nozsln',val:'sln',cur:nozzle,onChange:()=>setNozzle('sln'),label:'SLN (spring loaded)'})
+              )
+            )
+          ),
+
+          filterPrice!=null && h('div',{className:'price-tag'},filterReady?fmt(filterPrice)+' (List)':'On request \u2014 contact Amiad HQ'),
+          filterReady && h('p',{className:'note'},fd.type==='disc'?'* W/O controller. Filtration degree 10\u2013400\u00b5.':'* Includes screen & control parts.'),
+          h('button',{className:'addbtn',disabled:!filterReady,onClick:addFilter},'+ Add Filter to Quote')
+        )
+      )
+    ),
+
+    // ===== RIGHT / QUOTE PANEL =====
+    h('div',{className:'desktop-col panel'+(activeTab==='quote'?' active':'')},
+
+      // Print-only header
+      h('div',{className:'print-header'},
+        h('div',null,
+          h('div',{style:{fontSize:'20px',fontWeight:'700'}},'AMIAD WATER SYSTEMS'),
+          h('div',{style:{fontSize:'11px',color:'#666',marginTop:'2px'}},'Quote based off of June 2026 Pricing')
+        ),
+        h('div',{style:{textAlign:'right',fontSize:'12px'}},
+          customer && h('div',{style:{fontWeight:'600'}},customer),
+          project && h('div',{style:{color:'#555'}},project),
+          h('div',{style:{color:'#999',fontSize:'11px'}},today)
+        )
+      ),
+
+      // Screen header
+      h('div',{className:'no-print',style:{display:'flex',justifyContent:'space-between',alignItems:'flex-start',marginBottom:'14px',paddingBottom:'12px',borderBottom:'1px solid #e5e5e5'}},
+        h('div',null,
+          h('div',{style:{fontSize:'17px',fontWeight:'700',color:'#111'}},'Quote Summary')
+        ),
+        h('div',{style:{textAlign:'right'}},
+          h('input',{type:'text',placeholder:'Customer name',value:customer,onChange:e=>setCustomer(e.target.value),style:{width:'180px',marginBottom:'4px'}}),
+          h('input',{type:'text',placeholder:'Project description',value:project,onChange:e=>setProject(e.target.value),style:{width:'180px',marginBottom:'4px'}}),
+          h('div',{style:{fontSize:'11px',color:'#999'}},today)
+        )
+      ),
+
+      // Line items
+      items.length===0
+        ? h('div',{className:'empty no-print'},'Use the Build tab to add a control panel and/or filter.')
+        : items.map(item=>{
+            const lTotal=item.listPrice*item.qty;
+            const net=itemNet(item);
+            const netU=net/item.qty;
+            const mult=item.itemMult!=null?item.itemMult:1;
+            const hasDisc=mult<1||(globalMult!==''&&parseFloat(globalMult)<1);
+            const minMult=item.type==='cp'?0.50:0.45;
+            return h('div',{key:item.id,className:'li '+(item.type==='cp'?'li-cp':'li-fi')},
+              h('div',{className:'li-desc'},
+                h('div',{className:'li-type'},item.type==='cp'?'Control Panel':'Filter Body'),
+                h('div',{className:'li-name'},item.desc),
+                h('div',{className:'li-qty-print',style:{fontSize:'11px',color:'#555',marginTop:'3px'}},'Qty: '+item.qty)
+              ),
+              h('div',{className:'li-right'},
+                h('div',{className:'qrow'},
+                  h('button',{className:'qbtn',onClick:()=>setQty(item.id,-1)},'\u2212'),
+                  h('span',{style:{minWidth:'20px',textAlign:'center',fontSize:'13px',fontWeight:'600'}},item.qty),
+                  h('button',{className:'qbtn',onClick:()=>setQty(item.id,+1)},'+')
+                ),
+                h('div',{className:'disc-inline'},
+                  h('span',null,'Mult'),
+                  h('input',{type:'number',min:minMult,max:1,step:0.01,value:mult,
+                    onChange:e=>setItemMult(item.id,e.target.value,item.type),
+                    onBlur:e=>{const v=parseFloat(e.target.value);if(isNaN(v)||v<minMult)setItemMult(item.id,minMult,item.type);},
+                    style:{width:'62px',marginBottom:0}})
+                )
+              ),
+              h('div',{className:'li-price no-print'},
+                hasDisc
+                  ? h('div',{className:'orig-p'},fmt(lTotal))
+                  : h('div',{className:'unit-p'},fmt(item.listPrice)+' ea.'),
+                h('div',{className:'tot-p'},fmt(net)),
+                hasDisc && h('div',{className:'no-print',style:{fontSize:'10px',color:'#27ae60'}},'\u2212'+fmt(lTotal-net))
+              ),
+              h('button',{className:'rmbtn',onClick:()=>remove(item.id)},'\u00d7')
+            );
+          }),
+
+      // Totals
+      items.length>0 && h('div',{style:{marginTop:'14px',borderTop:'1px solid #e5e5e5',paddingTop:'12px'}},
+        h('div',{className:'totrow no-print'},h('span',null,'List subtotal'),h('span',null,fmt(listTotal))),
+        totalDiscount>0 && h('div',{className:'totrow no-print',style:{color:'#27ae60'}},h('span',null,'Total discount'),h('span',null,'\u2212'+fmt(totalDiscount))),
+
+        // Global multiplier
+        h('div',{className:'disc-row no-print'},
+          h('label',null,'Global multiplier'),
+          h('input',{type:'number',min:0,max:1,step:0.01,placeholder:'1.00',value:globalMult,
+            onChange:e=>setGlobalMult(e.target.value),style:{width:'68px',marginBottom:0}})
+        ),
+
+        h('div',{className:'totrow grand'},
+          h('span',null,'Total Net Price'),
+          h('span',{className:'grand-val'},fmt(netTotal))
+        ),
+
+        // Print-only total block
+        h('div',{className:'print-total-only',style:{marginTop:'16px',paddingTop:'12px',borderTop:'2px solid #111'}},
+          h('div',{style:{display:'flex',justifyContent:'space-between',fontSize:'18px',fontWeight:'700',padding:'8px 0'}},
+            h('span',null,'TOTAL NET PRICE'),h('span',{style:{color:'#D2242A'}},fmt(netTotal))
+          )
+        )
+      ),
+
+      // Actions
+      h('div',{className:'no-print',style:{display:'flex',gap:'8px',marginTop:'14px'}},
+        h('button',{className:'addbtn print-area-hide',style:{background:'#444',fontSize:'12px',padding:'7px'},onClick:()=>window.print()},'Print / Save PDF'),
+        items.length>0 && h('button',{className:'addbtn',style:{background:'#888',fontSize:'12px',padding:'7px'},onClick:()=>{if(window.confirm('Clear quote?')){setItems([]);setGlobalMult('');setCustomer('');setProject('');}}},
+          'Clear Quote')
+      ),
+
+      h('div',{className:'tca'},
+        '\u2022 All prices are list prices in USD \u2014 June 2026 Amiad NA Price List. ',
+        '\u2022 Filter pricing excludes control panel unless stated. ',
+        '\u2022 Flange standard and power supply must be specified when ordering. ',
+        '\u2022 Sales subject to ',
+        h('a',{href:'https://us.amiad.com/wp-content/uploads/2025/06/USA-Terms-and-Conditions.pdf',target:'_blank'},'Amiad USA Terms & Conditions'),
+        '.'
+      )
+      )
+    ) // end main-desktop
+  ); // end app-wrap
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(React.createElement(App));
+</script>
+</body>
+</html>
